@@ -1,28 +1,8 @@
-# GrowwCG
+# Chatterbox
 
-GrowwCG is an independent prototype for reviewing public Groww app-store feedback. Its home page presents a weekly-pulse draft from a local review snapshot, with a filterable review explorer and an explicit human-review step. It is not affiliated with Groww.
+Chatterbox is an inspectable mutual-fund FAQ assistant built around approved public sources. It answers supported factual questions about 12 schemes across six AMCs, cites its sources, and refuses investment advice and personal-information requests.
 
-The existing M4 mutual-fund FAQ remains available at `/faq`; the Weekly Pulse work does not replace its answering logic.
-
-## Weekly Pulse
-
-- Serves the minimized `data/review_snapshot.csv`; it does not fetch new reviews or send review text to an AI service.
-- Shows the snapshot date range, review totals, keyword-classified themes, and fee-term mentions.
-- Compares Google Play (Android) and Apple App Store (iOS) with platform-specific sample sizes and denominators.
-- Excludes reviews shorter than four words and exact generic-praise phrases from theme counts.
-- Uses 1–2 star ratings as a triage signal, not proof of cause or representative customer sentiment.
-- Offers an editable pulse draft and approve/request-changes controls. Decisions are session-only; nothing is saved or published.
-- Redacts common email, phone, PAN, Aadhaar, and long numeric identifiers from review text before displaying it. Search requests use a POST body and reject common personal/account identifiers.
-- The analysis is a transparent keyword-based first pass. It is not semantic clustering or an AI-agent workflow.
-
-Routes:
-
-- `/` — Weekly Pulse dashboard
-- `/reviews` — filterable review explorer
-- `/about` — methodology and implementation status
-- `/faq` — existing M4 facts-only mutual-fund FAQ
-
-## M4 FAQ scope
+## Scope
 
 - Public pages only
 - Fact-based answers about selected schemes from six AMCs
@@ -37,16 +17,13 @@ Routes:
    - `.venv\Scripts\activate`
 2. Install dependencies:
    - `python -m pip install -r requirements.txt`
-3. The app uses the minimized `data/review_snapshot.csv` fixture. To refresh it from the ignored raw `data/groww_reviews.csv`, run:
-   - `python src\review_intelligence\prepare_public_snapshot.py`
-   - The script removes review IDs, developer replies, unrelated fields, and common identifier patterns before writing the public snapshot.
-4. Add provider settings locally:
+3. Add provider settings locally:
    - Copy `.env.example` to `.env`
    - Set `GROQ_API_KEY` if you want to enable an external LLM provider
-5. Run the local web UI:
+4. Run the local web UI:
    - `python -m uvicorn app:app --reload`
    - Open `http://127.0.0.1:8000`
-6. Run the FAQ ingestion stages as needed:
+5. Run the ingestion stages as needed:
    - `python src\loading\scrape_sources.py`
    - `python src\loading\load_documents.py`
    - `python src\loading\build_fund_fact_cache.py`
@@ -66,13 +43,11 @@ The default vector-store configuration is ChromaDB under `data/chroma/`.
 
 ## Demo behavior
 
-The Weekly Pulse dashboard and review explorer are defined in `src/ui/review_pulse_page.py` and served by the FastAPI entrypoint in `app.py`. The `/api/pulse` endpoint computes transparent aggregates from the local review CSV; `/api/reviews` supports source, rating, and text filters.
-
-The M4 FAQ remains available at `/faq`. Its responsive UI is in `src/ui/web_page.py`; it offers 12 schemes across six AMCs and answers supported questions from the checked-in `data/fund_facts.json` cache or approved sources. The console FAQ remains available through `python -m src.ui.app`.
+The project includes a responsive web UI in `src/ui/web_page.py`, served by the FastAPI entrypoint in `app.py`. It offers 12 schemes across six AMCs and answers common numeric questions from the checked-in, date-stamped `data/fund_facts.json` cache, avoiding a live source request for those facts. The console UI remains available through `python -m src.ui.app`.
 
 For Vercel, set the project root to the repository root. The `tool.vercel.entrypoint` setting in `pyproject.toml` explicitly points to the FastAPI app.
 
-The M4 FAQ assistant:
+The assistant:
 
 - rejects empty questions
 - rejects likely personal-identifiers or account data
