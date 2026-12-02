@@ -13,3 +13,5 @@ data/embeddings/*
 !data/embeddings/.gitkeep
 data/chroma/*
 !data/chroma/.gitkeep
+data/groww_reviews.csv
+data/review_intelligence/

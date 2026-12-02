@@ -23,7 +23,7 @@ from src.ui.web_page import HOME_PAGE
 
 class WebUiTests(unittest.TestCase):
     def test_home_includes_general_fund_filters_accessibility_and_disclaimer(self):
-        page = web_app.home()
+        page = web_app.faq_home()
 
         self.assertEqual(page, HOME_PAGE)
         self.assertIn("Clear answers across mutual funds.", page)
@@ -39,6 +39,15 @@ class WebUiTests(unittest.TestCase):
         self.assertIn('utterance.rate = 1.8', page)
         self.assertNotIn("read-aloud-dialog", page)
         self.assertNotIn("showModal()", page)
+
+    def test_home_shows_weekly_pulse_and_links_to_the_m4_faq(self):
+        page = web_app.home()
+
+        self.assertIn("A weekly read on what customers are saying.", page)
+        self.assertIn("GrowwCG is an independent prototype", page)
+        self.assertIn('href="/faq"', page)
+        self.assertIn("Android and iOS, side by side", page)
+        self.assertIn('id="platform-segments"', page)
 
     def test_chat_endpoint_delegates_to_answer_logic(self):
         expected = {"status": "answered", "answer": "Verified from sources.", "citations": []}
